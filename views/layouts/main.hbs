@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{#if pageTitle}}{{pageTitle}} — {{/if}}TutorialCraft</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="nav-left">
+    <a href="/" class="nav-logo">
+      <span class="nav-logo-icon">🎬</span>
+      TutorialCraft
+    </a>
+    {{#if breadcrumb}}
+    <div class="nav-breadcrumb">
+      <span class="crumb-sep">›</span>
+      <span class="crumb-text">{{breadcrumb}}</span>
+    </div>
+    {{/if}}
+  </div>
+  <div class="nav-actions">
+    {{#if navActions}}{{{navActions}}}{{/if}}
+    <button class="btn-icon" id="theme-toggle" aria-label="Toggle theme" title="Toggle light/dark">
+      <span class="theme-icon-dark">☀️</span>
+      <span class="theme-icon-light">🌙</span>
+    </button>
+  </div>
+</nav>
+
+<main class="site-main">
+  {{{body}}}
+</main>
+
+<script src="/js/theme.js"></script>
+<!-- Electron integration: mark body, sync theme, hook into native APIs -->
+<script>
+(function() {
+  if (typeof window.electronAPI !== 'undefined') {
+    document.body.classList.add('is-electron');
+
+    // Sync initial system theme
+    window.electronAPI.getTheme().then(({ dark }) => {
+      const saved = localStorage.getItem('tc-theme');
+      if (!saved) {
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      }
+    });
+  }
+})();
+</script>
+{{#if extraScript}}<script src="{{extraScript}}"></script>{{/if}}
+</body>
+</html>

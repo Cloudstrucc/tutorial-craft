@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TutorialCraft — Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #080b0f; --surface: #0e1318; --surface2: #141b23;
+      --border: #1e2a35; --border-bright: #2a3d50;
+      --text: #d4dfe8; --text-muted: #5a7388; --text-dim: #3a5168;
+      --accent: #00d4aa; --accent-dim: rgba(0,212,170,0.12);
+      --accent-glow: rgba(0,212,170,0.3);
+      --warn: #f59e0b; --red: #ef4444;
+      --mono: 'DM Mono', monospace; --sans: 'Sora', sans-serif;
+    }
+    html { background: var(--bg); color: var(--text); font-family: var(--sans); }
+
+    body {
+      background: var(--bg);
+      background-image: radial-gradient(ellipse 50% 30% at 90% 5%, rgba(0,212,170,0.04) 0%, transparent 60%);
+    }
+
+    /* NAV */
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px; height: 56px; border-bottom: 1px solid var(--border);
+      background: rgba(8,11,15,0.95); backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .nav-left { display: flex; align-items: center; gap: 16px; }
+    .nav-logo { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 14px; color: var(--text); text-decoration: none; }
+    .nav-logo-icon { width: 28px; height: 28px; background: linear-gradient(135deg, var(--accent), #00a89a); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+    .nav-breadcrumb { font-family: var(--mono); font-size: 12px; color: var(--text-dim); display: flex; align-items: center; gap: 6px; }
+    .nav-breadcrumb span { color: var(--text-muted); }
+    .nav-actions { display: flex; gap: 8px; }
+    .btn-sm {
+      font-family: var(--mono); font-size: 11px; padding: 6px 14px;
+      border-radius: 6px; border: 1px solid var(--border); cursor: pointer;
+      transition: all 0.15s; text-decoration: none; display: flex; align-items: center; gap: 6px;
+    }
+    .btn-sm-ghost { background: none; color: var(--text-muted); }
+    .btn-sm-ghost:hover { background: var(--surface2); color: var(--text); border-color: var(--border-bright); }
+    .btn-sm-accent { background: var(--accent); color: #000; border-color: transparent; font-weight: 600; }
+    .btn-sm-accent:hover { background: #00ffe6; box-shadow: 0 0 12px var(--accent-glow); }
+
+    /* LAYOUT */
+    .layout { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 56px); }
+
+    /* SIDEBAR */
+    .sidebar {
+      border-right: 1px solid var(--border); padding: 24px 16px;
+      background: var(--surface); position: sticky; top: 56px;
+      height: calc(100vh - 56px); overflow-y: auto;
+    }
+    .sidebar::-webkit-scrollbar { width: 3px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .sidebar-section { margin-bottom: 24px; }
+    .sidebar-label {
+      font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--text-dim);
+      padding: 0 8px; margin-bottom: 6px;
+    }
+    .toc-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 8px; border-radius: 6px; cursor: pointer;
+      font-size: 12px; color: var(--text-muted); transition: all 0.15s;
+      text-decoration: none;
+    }
+    .toc-item:hover { background: var(--surface2); color: var(--text); }
+    .toc-item.active { background: var(--accent-dim); color: var(--accent); }
+    .toc-item .toc-num {
+      font-family: var(--mono); font-size: 10px; color: var(--text-dim);
+      width: 16px; flex-shrink: 0; text-align: right;
+    }
+    .toc-item.active .toc-num { color: var(--accent); }
+
+    .file-info { padding: 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; }
+    .file-info-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .file-info-key { font-family: var(--mono); font-size: 10px; color: var(--text-dim); }
+    .file-info-val { font-family: var(--mono); font-size: 10px; color: var(--text-muted); }
+    .file-info-val.green { color: var(--accent); }
+
+    /* CONTENT */
+    .content { padding: 40px 48px 80px; max-width: 760px; }
+
+    /* VIEW SWITCHER */
+    .view-switcher { display: flex; gap: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 3px; width: fit-content; margin-bottom: 32px; }
+    .view-tab { font-family: var(--mono); font-size: 11px; padding: 6px 14px; border-radius: 5px; cursor: pointer; border: none; background: none; color: var(--text-muted); transition: all 0.15s; }
+    .view-tab.active { background: var(--surface2); color: var(--text); }
+
+    /* DOC VIEW */
+    .doc-view { display: none; }
+    .doc-view.active { display: block; }
+
+    /* RENDERED MARKDOWN */
+    .md-title { font-size: 28px; font-weight: 700; color: #ecf3f9; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .md-meta { font-family: var(--mono); font-size: 11px; color: var(--text-dim); margin-bottom: 32px; display: flex; gap: 16px; flex-wrap: wrap; }
+    .md-meta span { display: flex; align-items: center; gap: 4px; }
+
+    .md-step { margin-bottom: 48px; }
+    .step-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .step-badge {
+      font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--accent);
+      background: var(--accent-dim); border: 1px solid rgba(0,212,170,0.2);
+      padding: 3px 10px; border-radius: 20px; flex-shrink: 0;
+    }
+    .step-title-text { font-size: 18px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+    .step-body { color: var(--text-muted); font-size: 14px; line-height: 1.75; margin-bottom: 16px; }
+    .step-body code {
+      font-family: var(--mono); font-size: 12px; color: var(--accent);
+      background: var(--accent-dim); border: 1px solid rgba(0,212,170,0.2);
+      padding: 1px 5px; border-radius: 3px;
+    }
+
+    /* SIMULATED GIF */
+    .gif-wrap {
+      border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+      background: var(--surface2); margin-bottom: 8px; position: relative;
+    }
+    .gif-screen {
+      height: 280px; display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .gif-browser-chrome {
+      position: absolute; top: 0; left: 0; right: 0; height: 38px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px; padding: 0 12px;
+    }
+    .gif-dots { display: flex; gap: 5px; }
+    .gif-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .gif-urlbar {
+      flex: 1; height: 22px; background: var(--bg); border-radius: 11px;
+      display: flex; align-items: center; padding: 0 10px;
+      font-family: var(--mono); font-size: 10px; color: var(--text-dim);
+      border: 1px solid var(--border);
+    }
+    .gif-content { margin-top: 38px; width: 100%; height: calc(100% - 38px); display: flex; align-items: center; justify-content: center; }
+
+    /* Simulated page contents */
+    .sim-page { width: 90%; max-width: 420px; }
+    .sim-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+    .sim-logo { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-bottom: 16px; }
+    .sim-heading { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 12px; }
+    .sim-btn-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .sim-btn { flex: 1; padding: 8px; border-radius: 5px; font-size: 10px; font-family: var(--mono); text-align: center; cursor: pointer; border: 1px solid var(--border); color: var(--text-muted); background: var(--surface2); }
+    .sim-btn.highlight { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); position: relative; }
+    .sim-btn.highlight::after {
+      content: ''; position: absolute; inset: -3px; border-radius: 7px;
+      border: 2px solid var(--accent); animation: click-ring 1s ease infinite;
+    }
+    @keyframes click-ring { 0%{opacity:1;transform:scale(1)} 100%{opacity:0;transform:scale(1.15)} }
+    .sim-input { width: 100%; height: 28px; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; margin-bottom: 8px; padding: 0 8px; font-family: var(--mono); font-size: 10px; color: var(--text-muted); display: flex; align-items: center; }
+    .sim-input.typing { border-color: var(--accent); }
+    .sim-input .cursor { display: inline-block; width: 6px; height: 11px; background: var(--accent); margin-left: 2px; animation: cursor-blink 0.7s step-end infinite; }
+    @keyframes cursor-blink { 0%,100%{opacity:1} 50%{opacity:0} }
+    .sim-submit { width: 100%; padding: 8px; background: var(--accent); border: none; border-radius: 4px; font-family: var(--mono); font-size: 10px; color: #000; font-weight: 600; cursor: pointer; }
+
+    /* Nav sim */
+    .sim-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-family: var(--mono); font-size: 10px; }
+    .sim-nav-item { padding: 4px 10px; border-radius: 4px; color: var(--text-muted); }
+    .sim-nav-item.active { background: var(--accent-dim); color: var(--accent); }
+
+    /* Report sim */
+    .sim-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 9px; }
+    .sim-table th { text-align: left; padding: 5px 8px; color: var(--text-dim); border-bottom: 1px solid var(--border); font-weight: 400; letter-spacing: 0.06em; }
+    .sim-table td { padding: 5px 8px; color: var(--text-muted); border-bottom: 1px solid rgba(30,42,53,0.5); }
+    .sim-export-btn { float: right; margin-bottom: 8px; padding: 5px 12px; background: var(--accent); border: none; border-radius: 4px; font-family: var(--mono); font-size: 9px; color: #000; font-weight: 600; cursor: pointer; position: relative; }
+    .sim-export-btn.pulse::after {
+      content: ''; position: absolute; inset: -3px; border-radius: 6px;
+      border: 2px solid var(--accent); animation: click-ring 1s ease infinite;
+    }
+
+    .gif-caption { padding: 8px 14px; font-family: var(--mono); font-size: 10px; color: var(--text-dim); background: var(--surface); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .gif-caption-name { color: var(--accent); }
+
+    /* Cursor dot overlay */
+    .cursor-dot {
+      position: absolute; width: 18px; height: 18px;
+      border-radius: 50%; background: rgba(0,212,170,0.7);
+      pointer-events: none; z-index: 10;
+      box-shadow: 0 0 8px var(--accent-glow);
+      transition: all 0.4s ease;
+    }
+
+    /* DIVIDER */
+    .md-divider { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* RAW VIEW */
+    .raw-view { display: none; }
+    .raw-view.active { display: block; }
+    .raw-code {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; overflow: hidden;
+    }
+    .raw-code-header { padding: 10px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+    pre { padding: 20px; font-family: var(--mono); font-size: 12px; line-height: 1.8; color: var(--text-muted); overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+    pre .kw { color: var(--accent); }
+    pre .heading { color: #ecf3f9; font-weight: 600; }
+    pre .url { color: #6ba6ff; }
+    pre .img-path { color: var(--warn); }
+    pre .comment { color: var(--text-dim); }
+
+    @media (max-width: 720px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .content { padding: 24px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-left">
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon">🎬</div>
+      TutorialCraft
+    </a>
+    <div class="nav-breadcrumb">
+      <span>›</span>
+      <span>Client Onboarding — Azure Portal</span>
+    </div>
+  </div>
+  <div class="nav-actions">
+    <button class="btn-sm btn-sm-ghost" onclick="copyMarkdown()">
+      <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+      Copy MD
+    </button>
+    <button class="btn-sm btn-sm-ghost">
+      <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Edit
+    </button>
+    <a href="index.html" class="btn-sm btn-sm-ghost">← New tutorial</a>
+    <button class="btn-sm btn-sm-accent">
+      <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      Export
+    </button>
+  </div>
+</nav>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">File info</div>
+      <div class="file-info">
+        <div class="file-info-row"><span class="file-info-key">file</span><span class="file-info-val">tutorial.md</span></div>
+        <div class="file-info-row"><span class="file-info-key">path</span><span class="file-info-val">~/Documents/tutorials/</span></div>
+        <div class="file-info-row"><span class="file-info-key">steps</span><span class="file-info-val green">5 complete</span></div>
+        <div class="file-info-row"><span class="file-info-key">gifs</span><span class="file-info-val green">5 encoded</span></div>
+        <div class="file-info-row"><span class="file-info-key">size</span><span class="file-info-val">2.4 MB</span></div>
+        <div class="file-info-row"><span class="file-info-key">generated</span><span class="file-info-val">just now</span></div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Table of contents</div>
+      <a href="#step-1" class="toc-item active"><span class="toc-num">01</span>Navigate to site</a>
+      <a href="#step-2" class="toc-item"><span class="toc-num">02</span>Click Existing Client</a>
+      <a href="#step-3" class="toc-item"><span class="toc-num">03</span>Sign in</a>
+      <a href="#step-4" class="toc-item"><span class="toc-num">04</span>Go to Reports</a>
+      <a href="#step-5" class="toc-item"><span class="toc-num">05</span>Export CSV</a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Assets</div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);line-height:2">
+        📁 assets/<br/>
+        &nbsp;&nbsp;🎬 step-01-nav.gif<br/>
+        &nbsp;&nbsp;🎬 step-02-click.gif<br/>
+        &nbsp;&nbsp;🎬 step-03-login.gif<br/>
+        &nbsp;&nbsp;🎬 step-04-reports.gif<br/>
+        &nbsp;&nbsp;🎬 step-05-export.gif
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- VIEW SWITCHER -->
+    <div class="view-switcher">
+      <button class="view-tab active" onclick="switchView('rendered', this)">Preview</button>
+      <button class="view-tab" onclick="switchView('raw', this)">Markdown source</button>
+    </div>
+
+    <!-- RENDERED VIEW -->
+    <div class="doc-view active" id="view-rendered">
+      <div class="md-title">Client Onboarding — Azure Portal Tutorial</div>
+      <div class="md-meta">
+        <span>📅 Generated April 16, 2026</span>
+        <span>🔢 5 steps</span>
+        <span>🎬 5 animated GIFs</span>
+        <span style="color:var(--accent)">✓ Complete</span>
+      </div>
+
+      <!-- STEP 1 -->
+      <div class="md-step" id="step-1">
+        <div class="step-header">
+          <span class="step-badge">Step 01</span>
+          <span class="step-title-text">Navigate to the application</span>
+        </div>
+        <div class="step-body">Open your browser and go to <code>https://gc-sa-tool-62144c98.azurewebsites.net</code>. The application login page will load showing two options for client type.</div>
+        <div class="gif-wrap">
+          <div class="gif-screen">
+            <div class="gif-browser-chrome">
+              <div class="gif-dots">
+                <div class="gif-dot" style="background:#ef4444"></div>
+                <div class="gif-dot" style="background:#f59e0b"></div>
+                <div class="gif-dot" style="background:#22c55e"></div>
+              </div>
+              <div class="gif-urlbar">🔒 gc-sa-tool-62144c98.azurewebsites.net</div>
+            </div>
+            <div class="gif-content">
+              <div class="sim-page">
+                <div class="sim-card">
+                  <div class="sim-logo">◆ GC SA Tool</div>
+                  <div class="sim-heading">Welcome — choose your account type</div>
+                  <div class="sim-btn-row">
+                    <div class="sim-btn">New Client</div>
+                    <div class="sim-btn">Existing Client</div>
+                  </div>
+                  <div style="font-family:var(--mono);font-size:9px;color:var(--text-dim);margin-top:8px">Select how you'd like to sign in →</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="gif-caption">
+            <span class="gif-caption-name">assets/step-01-nav.gif</span>
+            <span>animated · 1.8s loop · 480×320</span>
+          </div>
+        </div>
+      </div>
+
+      <hr class="md-divider"/>
+
+      <!-- STEP 2 -->
+      <div class="md-step" id="step-2">
+        <div class="step-header">
+          <span class="step-badge">Step 02</span>
+          <span class="step-title-text">Click "Existing Client"</span>
+        </div>
+        <div class="step-body">On the welcome screen, locate the <code>Existing Client</code> button and click it. This will redirect you to the returning user authentication flow.</div>
+        <div class="gif-wrap">
+          <div class="gif-screen">
+            <div class="gif-browser-chrome">
+              <div class="gif-dots">
+                <div class="gif-dot" style="background:#ef4444"></div>
+                <div class="gif-dot" style="background:#f59e0b"></div>
+                <div class="gif-dot" style="background:#22c55e"></div>
+              </div>
+              <div class="gif-urlbar">🔒 gc-sa-tool-62144c98.azurewebsites.net</div>
+            </div>
+            <div class="gif-content">
+              <div class="cursor-dot" id="cursor2" style="top:55%;left:55%"></div>
+              <div class="sim-page">
+                <div class="sim-card">
+                  <div class="sim-logo">◆ GC SA Tool</div>
+                  <div class="sim-heading">Welcome — choose your account type</div>
+                  <div class="sim-btn-row">
+                    <div class="sim-btn">New Client</div>
+                    <div class="sim-btn highlight">Existing Client</div>
+                  </div>
+                  <div style="font-family:var(--mono);font-size:9px;color:var(--text-dim);margin-top:8px">Select how you'd like to sign in →</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="gif-caption">
+            <span class="gif-caption-name">assets/step-02-click.gif</span>
+            <span>animated · 2.1s loop · 480×320</span>
+          </div>
+        </div>
+      </div>
+
+      <hr class="md-divider"/>
+
+      <!-- STEP 3 -->
+      <div class="md-step" id="step-3">
+        <div class="step-header">
+          <span class="step-badge">Step 03</span>
+          <span class="step-title-text">Sign in with your credentials</span>
+        </div>
+        <div class="step-body">Enter your email address in the <code>Email</code> field and your password in the <code>Password</code> field. Then click <code>Sign In</code> to authenticate.</div>
+        <div class="gif-wrap">
+          <div class="gif-screen">
+            <div class="gif-browser-chrome">
+              <div class="gif-dots">
+                <div class="gif-dot" style="background:#ef4444"></div>
+                <div class="gif-dot" style="background:#f59e0b"></div>
+                <div class="gif-dot" style="background:#22c55e"></div>
+              </div>
+              <div class="gif-urlbar">🔒 gc-sa-tool-62144c98.azurewebsites.net/login</div>
+            </div>
+            <div class="gif-content">
+              <div class="sim-page">
+                <div class="sim-card">
+                  <div class="sim-logo">◆ GC SA Tool — Sign In</div>
+                  <div class="sim-input typing">admin@example.com<span class="cursor"></span></div>
+                  <div class="sim-input">••••••••</div>
+                  <button class="sim-submit">Sign In</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="gif-caption">
+            <span class="gif-caption-name">assets/step-03-login.gif</span>
+            <span>animated · 3.4s loop · 480×320</span>
+          </div>
+        </div>
+      </div>
+
+      <hr class="md-divider"/>
+
+      <!-- STEP 4 -->
+      <div class="md-step" id="step-4">
+        <div class="step-header">
+          <span class="step-badge">Step 04</span>
+          <span class="step-title-text">Navigate to the Reports section</span>
+        </div>
+        <div class="step-body">Once authenticated, you'll see the main dashboard. Click on <code>Reports</code> in the top navigation to access the reporting module.</div>
+        <div class="gif-wrap">
+          <div class="gif-screen">
+            <div class="gif-browser-chrome">
+              <div class="gif-dots">
+                <div class="gif-dot" style="background:#ef4444"></div>
+                <div class="gif-dot" style="background:#f59e0b"></div>
+                <div class="gif-dot" style="background:#22c55e"></div>
+              </div>
+              <div class="gif-urlbar">🔒 gc-sa-tool-62144c98.azurewebsites.net/dashboard</div>
+            </div>
+            <div class="gif-content">
+              <div class="sim-page">
+                <div class="sim-card">
+                  <div class="sim-nav">
+                    <span class="sim-nav-item">Dashboard</span>
+                    <span class="sim-nav-item active">Reports</span>
+                    <span class="sim-nav-item">Clients</span>
+                    <span class="sim-nav-item">Settings</span>
+                  </div>
+                  <div style="font-family:var(--mono);font-size:10px;color:var(--text-muted);margin-bottom:8px">Reports — All clients</div>
+                  <table class="sim-table">
+                    <tr><th>Date</th><th>Client</th><th>Status</th></tr>
+                    <tr><td>2026-04-01</td><td>Acme Corp</td><td style="color:var(--accent)">✓</td></tr>
+                    <tr><td>2026-04-03</td><td>Beta Inc</td><td style="color:var(--accent)">✓</td></tr>
+                    <tr><td>2026-04-10</td><td>Gamma LLC</td><td style="color:var(--warn)">pending</td></tr>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="gif-caption">
+            <span class="gif-caption-name">assets/step-04-reports.gif</span>
+            <span>animated · 2.0s loop · 480×320</span>
+          </div>
+        </div>
+      </div>
+
+      <hr class="md-divider"/>
+
+      <!-- STEP 5 -->
+      <div class="md-step" id="step-5">
+        <div class="step-header">
+          <span class="step-badge">Step 05</span>
+          <span class="step-title-text">Export the report as CSV</span>
+        </div>
+        <div class="step-body">In the Reports view, click the <code>Export CSV</code> button at the top-right corner. A CSV file will be downloaded to your default downloads folder.</div>
+        <div class="gif-wrap">
+          <div class="gif-screen">
+            <div class="gif-browser-chrome">
+              <div class="gif-dots">
+                <div class="gif-dot" style="background:#ef4444"></div>
+                <div class="gif-dot" style="background:#f59e0b"></div>
+                <div class="gif-dot" style="background:#22c55e"></div>
+              </div>
+              <div class="gif-urlbar">🔒 gc-sa-tool-62144c98.azurewebsites.net/reports</div>
+            </div>
+            <div class="gif-content">
+              <div class="sim-page">
+                <div class="sim-card">
+                  <div style="overflow:hidden">
+                    <button class="sim-export-btn pulse">↓ Export CSV</button>
+                  </div>
+                  <div style="clear:both;font-family:var(--mono);font-size:10px;color:var(--text-muted);margin-bottom:8px">Reports — All clients</div>
+                  <table class="sim-table">
+                    <tr><th>Date</th><th>Client</th><th>Status</th></tr>
+                    <tr><td>2026-04-01</td><td>Acme Corp</td><td style="color:var(--accent)">✓</td></tr>
+                    <tr><td>2026-04-03</td><td>Beta Inc</td><td style="color:var(--accent)">✓</td></tr>
+                    <tr><td>2026-04-10</td><td>Gamma LLC</td><td style="color:var(--warn)">pending</td></tr>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="gif-caption">
+            <span class="gif-caption-name">assets/step-05-export.gif</span>
+            <span>animated · 2.8s loop · 480×320</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:32px;padding:16px 20px;background:var(--surface);border:1px solid var(--border);border-radius:10px;font-family:var(--mono);font-size:11px;color:var(--text-muted)">
+        ✓ Tutorial complete · 5 steps · Generated by TutorialCraft
+      </div>
+
+    </div><!-- /rendered view -->
+
+    <!-- RAW VIEW -->
+    <div class="raw-view" id="view-raw">
+      <div class="raw-code">
+        <div class="raw-code-header">
+          <span>tutorial.md</span>
+          <button class="btn-sm btn-sm-ghost" onclick="copyMarkdown()" style="border:none">Copy</button>
+        </div>
+        <pre id="raw-pre"><span class="comment">&lt;!-- Generated by TutorialCraft · 2026-04-16 --&gt;</span>
+
+<span class="heading"># Client Onboarding — Azure Portal Tutorial</span>
+
+<span class="comment">&gt; Generated: April 16, 2026 · 5 steps · 5 GIFs</span>
+
+---
+
+<span class="heading">## Step 1 — Navigate to the application</span>
+
+Open your browser and go to <span class="url">https://gc-sa-tool-62144c98.azurewebsites.net</span>.
+The application login page will load showing two options for client type.
+
+<span class="kw">![Step 1 — Navigate to site](assets/step-01-nav.gif)</span>
+
+---
+
+<span class="heading">## Step 2 — Click "Existing Client"</span>
+
+On the welcome screen, locate the **Existing Client** button and click it.
+This will redirect you to the returning user authentication flow.
+
+<span class="kw">![Step 2 — Click Existing Client](assets/step-02-click.gif)</span>
+
+---
+
+<span class="heading">## Step 3 — Sign in with your credentials</span>
+
+Enter your email address in the **Email** field and your password in the
+**Password** field. Then click **Sign In** to authenticate.
+
+<span class="kw">![Step 3 — Sign in](assets/step-03-login.gif)</span>
+
+---
+
+<span class="heading">## Step 4 — Navigate to the Reports section</span>
+
+Once authenticated, you'll see the main dashboard. Click on **Reports**
+in the top navigation to access the reporting module.
+
+<span class="kw">![Step 4 — Reports section](assets/step-04-reports.gif)</span>
+
+---
+
+<span class="heading">## Step 5 — Export the report as CSV</span>
+
+In the Reports view, click the **Export CSV** button at the top-right corner.
+A CSV file will be downloaded to your default downloads folder.
+
+<span class="kw">![Step 5 — Export CSV](assets/step-05-export.gif)</span>
+
+---
+<span class="comment">&gt; _Tutorial generated by TutorialCraft_</span></pre>
+      </div>
+    </div><!-- /raw view -->
+
+  </div><!-- /content -->
+</div><!-- /layout -->
+
+<script>
+  function switchView(name, btn) {
+    document.querySelectorAll('.doc-view, .raw-view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.view-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function copyMarkdown() {
+    const raw = document.getElementById('raw-pre').innerText;
+    navigator.clipboard.writeText(raw).then(() => {
+      const btns = document.querySelectorAll('[onclick="copyMarkdown()"]');
+      btns.forEach(b => { const orig = b.textContent; b.textContent = '✓ Copied!'; setTimeout(() => b.textContent = orig, 1500); });
+    });
+  }
+
+  // highlight TOC on scroll
+  const tocItems = document.querySelectorAll('.toc-item');
+  const stepEls = [1,2,3,4,5].map(i => document.getElementById('step-' + i));
+  window.addEventListener('scroll', () => {
+    let active = 0;
+    stepEls.forEach((el, i) => {
+      if (el && el.getBoundingClientRect().top < 120) active = i;
+    });
+    tocItems.forEach((t, i) => t.classList.toggle('active', i === active));
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+{
+  "name": "tutorialcraft",
+  "version": "1.1.0",
+  "description": "AI-powered tutorial builder with animated GIF capture and GitHub push",
+  "main": "electron/main.js",
+  "scripts": {
+    "start":        "node server.js",
+    "dev":          "nodemon server.js",
+
+    "electron":     "electron .",
+    "electron:dev": "NODE_ENV=development electron .",
+
+    "build:icon":   "node scripts/generate-icon.js",
+    "build:mac":    "npm run build:icon && electron-builder --mac --arm64",
+
+    "postinstall":  "PLAYWRIGHT_BROWSERS_PATH=./playwright-browsers npx playwright install chromium --with-deps 2>/dev/null || true"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "dotenv":             "^16.4.5",
+    "express":            "^4.18.2",
+    "express-handlebars": "^7.1.2",
+    "fs-extra":           "^11.2.0",
+    "jimp":               "0.22.12",
+    "playwright":         "^1.42.0",
+    "simple-git":         "^3.27.0"
+  },
+  "optionalDependencies": {
+    "sharp": "^0.33.2"
+  },
+  "devDependencies": {
+    "electron":          "^34.0.0",
+    "electron-builder":  "^25.0.0",
+    "nodemon":           "^3.1.0"
+  },
+  "build": {
+    "appId":       "com.tutorialcraft.app",
+    "productName": "TutorialCraft",
+    "copyright":   "Copyright © 2026 TutorialCraft",
+    "asar":        true,
+    "directories": {
+      "output":         "dist",
+      "buildResources": "electron/icons"
+    },
+    "files": [
+      "electron/**/*",
+      "lib/**/*",
+      "routes/**/*",
+      "views/**/*",
+      "public/**/*",
+      "scripts/**/*",
+      "server.js",
+      "package.json",
+      "node_modules/**/*",
+      "!node_modules/.cache/**/*",
+      "!node_modules/**/{test,tests,spec,__tests__,__mocks__,example,examples}/**/*",
+      "!node_modules/**/*.{md,txt,map,ts}",
+      "!.env*",
+      "!dist/**/*",
+      "!tutorials/**/*",
+      "!playwright-browsers/**/*"
+    ],
+    "extraResources": [
+      {
+        "from":   "playwright-browsers",
+        "to":     "playwright-browsers",
+        "filter": ["**/*"]
+      }
+    ],
+    "mac": {
+      "category":            "public.app-category.developer-tools",
+      "icon":                "electron/icons/icon.icns",
+      "darkModeSupport":     true,
+      "hardenedRuntime":     true,
+      "gatekeeperAssess":    false,
+      "entitlements":        "electron/entitlements.mac.plist",
+      "entitlementsInherit": "electron/entitlements.mac.plist",
+      "target": [
+        { "target": "dmg", "arch": ["arm64"] },
+        { "target": "zip", "arch": ["arm64"] }
+      ]
+    },
+    "dmg": {
+      "title":  "TutorialCraft ${version}",
+      "window": { "width": 540, "height": 400 },
+      "background": "electron/icons/dmg-background.png",
+      "contents": [
+        { "x": 130, "y": 200, "type": "file" },
+        { "x": 410, "y": 200, "type": "link", "path": "/Applications" }
+      ]
+    }
+  }
+}

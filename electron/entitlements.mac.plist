@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Allow JIT compilation (needed by V8 / Chromium) -->
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+  <!-- Allow unsigned executable memory (Playwright / Chromium) -->
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+  <true/>
+  <!-- Disable library validation (bundled native addons) -->
+  <key>com.apple.security.cs.disable-library-validation</key>
+  <true/>
+  <!-- Outbound network (load URLs, call Anthropic API, push to GitHub) -->
+  <key>com.apple.security.network.client</key>
+  <true/>
+  <!-- Local server (Express on localhost) -->
+  <key>com.apple.security.network.server</key>
+  <true/>
+  <!-- Read/write user-selected files (save tutorials) -->
+  <key>com.apple.security.files.user-selected.read-write</key>
+  <true/>
+  <!-- Read/write Downloads (tutorial output) -->
+  <key>com.apple.security.files.downloads.read-write</key>
+  <true/>
+</dict>
+</plist>

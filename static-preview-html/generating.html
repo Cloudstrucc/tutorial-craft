@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TutorialCraft — Generating…</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #080b0f; --surface: #0e1318; --surface2: #141b23;
+      --border: #1e2a35; --border-bright: #2a3d50;
+      --text: #d4dfe8; --text-muted: #5a7388; --text-dim: #3a5168;
+      --accent: #00d4aa; --accent-dim: rgba(0,212,170,0.12);
+      --accent-glow: rgba(0,212,170,0.3);
+      --warn: #f59e0b; --red: #ef4444;
+      --mono: 'DM Mono', monospace; --sans: 'Sora', sans-serif;
+    }
+    html, body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px; height: 56px; border-bottom: 1px solid var(--border);
+      background: rgba(8,11,15,0.9); backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 14px; color: var(--text); text-decoration: none; }
+    .nav-logo-icon { width: 28px; height: 28px; background: linear-gradient(135deg, var(--accent), #00a89a); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+
+    .main { max-width: 780px; margin: 0 auto; padding: 60px 24px 80px; }
+
+    /* HEADER */
+    .gen-header { margin-bottom: 36px; }
+    .gen-title { font-size: 22px; font-weight: 600; color: var(--text); letter-spacing: -0.02em; margin-bottom: 6px; }
+    .gen-sub { font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
+
+    /* PROGRESS BAR */
+    .progress-wrap { margin-bottom: 32px; }
+    .progress-label { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .progress-label span { font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+    .progress-track {
+      height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; background: var(--accent);
+      border-radius: 2px; width: 0%;
+      transition: width 0.4s ease;
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    /* LOG */
+    .log-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; margin-bottom: 24px;
+    }
+    .log-header {
+      padding: 12px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--text-muted);
+    }
+    .log-header .live-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent); animation: blink 1s ease infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    .log-body { padding: 16px 18px; font-family: var(--mono); font-size: 12px; line-height: 1.9; max-height: 280px; overflow-y: auto; }
+    .log-body::-webkit-scrollbar { width: 4px; }
+    .log-body::-webkit-scrollbar-track { background: transparent; }
+    .log-body::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 2px; }
+
+    .log-line { display: flex; gap: 12px; align-items: flex-start; }
+    .log-time { color: var(--text-dim); flex-shrink: 0; width: 54px; }
+    .log-msg { color: var(--text-muted); }
+    .log-msg.highlight { color: var(--accent); }
+    .log-msg.step { color: var(--text); }
+    .log-msg.warn { color: var(--warn); }
+    .log-cursor { display: inline-block; width: 7px; height: 13px; background: var(--accent); margin-left: 2px; animation: cursor-blink 0.8s step-end infinite; vertical-align: middle; }
+    @keyframes cursor-blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* STEPS */
+    .steps-grid { display: flex; flex-direction: column; gap: 8px; }
+    .step-item {
+      display: flex; align-items: center; gap: 14px;
+      padding: 12px 16px; border: 1px solid var(--border);
+      border-radius: 10px; background: var(--surface);
+      transition: border-color 0.3s, background 0.3s;
+    }
+    .step-item.active { border-color: var(--accent); background: var(--accent-dim); }
+    .step-item.done { border-color: rgba(0,212,170,0.2); }
+    .step-item.pending { opacity: 0.45; }
+
+    .step-num {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 11px; flex-shrink: 0;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .step-item.done .step-num {
+      background: var(--accent); border-color: var(--accent);
+      color: #000; font-weight: 600;
+    }
+    .step-item.active .step-num {
+      background: transparent; border-color: var(--accent); color: var(--accent);
+      animation: spin 1.2s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .step-info { flex: 1; min-width: 0; }
+    .step-desc { font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .step-item.pending .step-desc { color: var(--text-muted); }
+    .step-meta { font-family: var(--mono); font-size: 10px; color: var(--text-dim); margin-top: 2px; }
+    .step-item.done .step-meta { color: var(--accent); }
+
+    .step-gif-preview {
+      width: 60px; height: 38px; border-radius: 5px;
+      background: var(--surface2); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+      transition: all 0.3s;
+    }
+    .step-item.done .step-gif-preview { border-color: rgba(0,212,170,0.2); }
+    .step-item.active .step-gif-preview { border-color: var(--accent); animation: gif-pulse 0.8s ease infinite; }
+    @keyframes gif-pulse { 0%,100%{box-shadow:0 0 0 0 var(--accent-glow)} 50%{box-shadow:0 0 8px 3px var(--accent-glow)} }
+
+    .actions { display: flex; gap: 12px; margin-top: 28px; }
+    .btn-primary {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--accent); color: #000; font-family: var(--sans);
+      font-size: 14px; font-weight: 600; padding: 12px 28px;
+      border-radius: 8px; border: none; cursor: pointer;
+      transition: all 0.2s; text-decoration: none; opacity: 0.4;
+      pointer-events: none; letter-spacing: -0.01em;
+    }
+    .btn-primary.ready { opacity: 1; pointer-events: all; }
+    .btn-primary.ready:hover { background: #00ffe6; box-shadow: 0 0 20px var(--accent-glow); transform: translateY(-1px); }
+    .btn-secondary {
+      display: flex; align-items: center; gap: 8px;
+      background: transparent; color: var(--text-muted); font-family: var(--mono);
+      font-size: 12px; padding: 12px 20px; border-radius: 8px;
+      border: 1px solid var(--border); cursor: pointer; transition: all 0.2s;
+      text-decoration: none;
+    }
+    .btn-secondary:hover { border-color: var(--border-bright); color: var(--text); background: var(--surface2); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-icon">🎬</div>
+    TutorialCraft
+  </a>
+</nav>
+
+<main class="main">
+  <div class="gen-header">
+    <div class="gen-title">Generating tutorial…</div>
+    <div class="gen-sub" id="gen-sub">Launching headless browser · step 1 of 5</div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="progress-label-text">Initialising</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+
+  <!-- LOG -->
+  <div class="log-card">
+    <div class="log-header"><div class="live-dot"></div> Agent log</div>
+    <div class="log-body" id="log-body"></div>
+  </div>
+
+  <!-- STEPS -->
+  <div class="steps-grid" id="steps-grid"></div>
+
+  <div class="actions" style="margin-top:28px">
+    <a href="preview.html" class="btn-primary" id="open-btn">
+      <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      Open Preview
+    </a>
+    <a href="index.html" class="btn-secondary">← Back</a>
+  </div>
+</main>
+
+<script>
+  const steps = [
+    { desc: "Navigate to gc-sa-tool-62144c98.azurewebsites.net", gif: "🌐" },
+    { desc: "Click on "Existing Client" button", gif: "🖱️" },
+    { desc: "Enter credentials and sign in", gif: "🔑" },
+    { desc: "Navigate to the Reports section", gif: "📊" },
+    { desc: "Export data as CSV file", gif: "💾" },
+  ];
+
+  const logs = [
+    [200, '00:00', 'init', 'Launching Playwright headless Chromium…'],
+    [600, '00:00', 'info', 'Browser context created. Viewport: 1440×900'],
+    [1100, '00:01', 'step', '▶ Step 1 — Navigating to target URL'],
+    [1600, '00:01', 'info', 'page.goto() · waiting for networkidle'],
+    [2400, '00:02', 'info', 'Page loaded · title: "GC SA Tool — Login"'],
+    [2900, '00:02', 'highlight', 'screenshot captured · step-01-nav.png'],
+    [3300, '00:02', 'info', 'GIF encoding started (4fps, 800×600)'],
+    [3800, '00:03', 'step', '▶ Step 2 — Locating "Existing Client" button'],
+    [4200, '00:03', 'info', 'selector: button:has-text("Existing Client")'],
+    [4700, '00:03', 'info', 'Element found · clicking…'],
+    [5100, '00:04', 'highlight', 'screenshot captured · step-02-click.png'],
+    [5600, '00:04', 'step', '▶ Step 3 — Filling in credentials'],
+    [6100, '00:04', 'info', 'Typing into #email field…'],
+    [6500, '00:05', 'info', 'Typing into #password field…'],
+    [6900, '00:05', 'highlight', 'screenshot captured · step-03-login.png'],
+    [7400, '00:05', 'info', 'Submitting form…'],
+    [8000, '00:06', 'step', '▶ Step 4 — Navigating to Reports'],
+    [8600, '00:06', 'highlight', 'screenshot captured · step-04-reports.png'],
+    [9200, '00:07', 'step', '▶ Step 5 — Exporting CSV'],
+    [9800, '00:07', 'highlight', 'screenshot captured · step-05-export.png'],
+    [10400, '00:08', 'info', 'Encoding final GIFs…'],
+    [11000, '00:08', 'highlight', '✓ All captures complete · writing markdown'],
+    [11600, '00:09', 'highlight', '✓ tutorial.md written to ~/Documents/tutorials/'],
+  ];
+
+  const logBody = document.getElementById('log-body');
+  const progressFill = document.getElementById('progress-fill');
+  const progressPct = document.getElementById('progress-pct');
+  const progressLabel = document.getElementById('progress-label-text');
+  const genSub = document.getElementById('gen-sub');
+  const stepsGrid = document.getElementById('steps-grid');
+  const openBtn = document.getElementById('open-btn');
+
+  // Render step items
+  steps.forEach((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'step-item pending';
+    el.id = 'step-' + i;
+    el.innerHTML = `
+      <div class="step-num">${i + 1}</div>
+      <div class="step-info">
+        <div class="step-desc">${s.desc}</div>
+        <div class="step-meta" id="step-meta-${i}">pending</div>
+      </div>
+      <div class="step-gif-preview">${s.gif}</div>
+    `;
+    stepsGrid.appendChild(el);
+  });
+
+  let currentStep = -1;
+  const stepTimings = [1100, 3800, 5600, 8000, 9200];
+  const stepEndTimings = [3700, 5500, 7900, 9100, 11500];
+
+  logs.forEach(([delay, time, type, msg]) => {
+    setTimeout(() => {
+      const line = document.createElement('div');
+      line.className = 'log-line';
+      line.innerHTML = `<span class="log-time">${time}</span><span class="log-msg ${type}">${msg}</span>`;
+      logBody.appendChild(line);
+      logBody.scrollTop = logBody.scrollHeight;
+
+      const pct = Math.round((delay / 12000) * 100);
+      progressFill.style.width = pct + '%';
+      progressPct.textContent = pct + '%';
+    }, delay);
+  });
+
+  // Step state transitions
+  stepTimings.forEach((t, i) => {
+    setTimeout(() => {
+      if (currentStep >= 0) {
+        document.getElementById('step-' + currentStep).className = 'step-item done';
+        document.getElementById('step-meta-' + currentStep).textContent = '✓ captured';
+      }
+      currentStep = i;
+      const el = document.getElementById('step-' + i);
+      el.className = 'step-item active';
+      document.getElementById('step-meta-' + i).textContent = 'capturing…';
+      genSub.textContent = `Headless browser · step ${i + 1} of ${steps.length}`;
+      progressLabel.textContent = `Step ${i + 1} — ${steps[i].desc}`;
+    }, t);
+  });
+
+  // Final state
+  setTimeout(() => {
+    document.getElementById('step-' + currentStep).className = 'step-item done';
+    document.getElementById('step-meta-' + currentStep).textContent = '✓ captured';
+    progressFill.style.width = '100%';
+    progressPct.textContent = '100%';
+    progressLabel.textContent = 'Complete!';
+    genSub.textContent = '5 steps · 5 GIFs · tutorial.md saved';
+    openBtn.classList.add('ready');
+  }, 11700);
+</script>
+
+</body>
+</html>

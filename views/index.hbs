@@ -1,0 +1,480 @@
+<div class="hero">
+  <div class="hero-eyebrow">AI-Powered Documentation</div>
+  <h1>Build tutorials<br/><span class="accent">in seconds.</span></h1>
+  <p>Describe what you want to document in plain English. Claude will infer the steps, you confirm and edit them, then TutorialCraft captures every step as an animated GIF.</p>
+</div>
+
+<!-- Tabs -->
+<div class="tabs" role="tablist">
+  <button class="tab active" data-tab="generate">
+    <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+    Generate from prompt
+  </button>
+  <button class="tab" data-tab="record">
+    <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+    Record session
+  </button>
+</div>
+
+<!-- Generate Panel -->
+<div class="panel active" id="panel-generate">
+  <form method="POST" action="/generate" id="generate-form">
+
+    <!-- PHASE 1: Write instructions -->
+    <div class="card" id="instructions-card">
+      <div class="card-header">
+        <span class="card-title">Tutorial instructions</span>
+        <span class="card-hint">plain english → AI parses → you confirm</span>
+      </div>
+      <div class="card-body">
+        <div class="textarea-wrap">
+          <textarea name="instructions" id="instructions"
+            placeholder="e.g. Navigate to https://gc-sa-tool-62144c98.azurewebsites.net and click on the &quot;Existing Client&quot; button. Sign in using email admin@example.com and password demo123."
+            rows="6" maxlength="3000"></textarea>
+          <span class="char-count" id="char-count">0 / 3000</span>
+        </div>
+        <div class="step-hints">
+          <button type="button" class="step-hint" data-hint="Navigate to ">+ navigate</button>
+          <button type="button" class="step-hint" data-hint="Click on the &quot;">+ click</button>
+          <button type="button" class="step-hint" data-hint="Fill in the email field with ">+ fill</button>
+          <button type="button" class="step-hint" data-hint="Sign in using email ">+ sign in</button>
+          <button type="button" class="step-hint" data-hint="Scroll down to ">+ scroll</button>
+          <button type="button" class="step-hint" data-hint="Wait 2 seconds, then ">+ wait</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parse button -->
+    <div class="form-actions" id="parse-actions">
+      <button type="button" class="btn-primary" id="parse-btn">
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+        Parse with AI
+      </button>
+      <span class="btn-hint">Claude will infer steps from your instructions</span>
+    </div>
+
+    <!-- PHASE 2: Step editor (hidden until AI parses) -->
+    <div id="steps-editor" class="steps-editor hidden">
+      <div class="steps-editor-header">
+        <div class="steps-editor-title-row">
+          <span class="section-label">Inferred steps</span>
+          <span class="steps-editor-hint">Edit or delete steps before generating · drag to reorder</span>
+        </div>
+        <div class="steps-editor-toolbar">
+          <button type="button" class="btn-xs btn-xs-outline" id="re-parse-btn">
+            <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4v5h5M20 20v-5h-5M4 9a9 9 0 0115-3M20 15a9 9 0 01-15 3"/></svg>
+            Re-parse
+          </button>
+          <button type="button" class="btn-xs btn-xs-accent" id="add-step-btn">
+            <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 4v16M4 12h16"/></svg>
+            Add step
+          </button>
+        </div>
+      </div>
+
+      <div id="steps-list" class="steps-list">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Options -->
+      <div class="card" style="margin-top:16px">
+        <div class="card-body">
+          <div class="options-grid">
+            <div class="option-group" style="grid-column:1/-1">
+              <label for="outputPath">Output folder</label>
+              <div class="path-input-row">
+                <input type="text" name="outputPath" id="outputPath"
+                  placeholder="Default: ~/Library/Application Support/TutorialCraft/tutorials"
+                  autocomplete="off" />
+                <button type="button" class="path-pick-btn" id="pick-folder-btn"
+                  style="display:none">📁 Browse…</button>
+              </div>
+            </div>
+            <div class="option-group">
+              <label for="browser">Browser</label>
+              <select name="browser" id="browser">
+                <option value="chromium">Chromium (default)</option>
+                <option value="firefox">Firefox</option>
+                <option value="webkit">WebKit / Safari</option>
+              </select>
+            </div>
+            <div class="option-group">
+              <label for="captureFormat">Capture format</label>
+              <select name="captureFormat" id="captureFormat">
+                <option value="gif">Animated GIF</option>
+                <option value="png">PNG screenshots</option>
+              </select>
+            </div>
+          </div>
+          <div class="toggles" style="margin-top:12px">
+            <label class="toggle-row">
+              <div class="toggle-info">
+                <div class="toggle-label">Generate step descriptions</div>
+                <div class="toggle-desc">auto-write a caption for each step</div>
+              </div>
+              <input type="checkbox" name="descriptions" value="on" checked class="toggle-input" />
+              <span class="toggle-switch"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hidden field that carries the confirmed steps JSON to the server -->
+      <input type="hidden" name="stepsJson" id="stepsJson" value="[]" />
+      <input type="hidden" name="mdStyle" value="gfm" />
+
+      <div class="form-actions" style="margin-top:20px">
+        <button type="submit" class="btn-primary" id="generate-btn">
+          <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          Generate Tutorial
+        </button>
+        <span class="btn-hint">⌘ + ↵ to generate</span>
+      </div>
+    </div><!-- /steps-editor -->
+
+  </form><!-- /generate-form -->
+
+  <!-- Parse loading overlay -->
+  <div id="parse-loading" class="parse-loading hidden">
+    <div class="parse-loading-inner">
+      <div class="parse-spinner"></div>
+      <div class="parse-loading-text">Claude is reading your instructions<span class="gen-dots"><span>.</span><span>.</span><span>.</span></span></div>
+    </div>
+  </div>
+
+</div><!-- /panel-generate -->
+
+<!-- Record Panel -->
+<div class="panel" id="panel-record">
+  <div class="card">
+    <div class="card-body">
+      <div class="record-hero">
+        <button class="record-orb" id="record-orb" type="button">
+          <div class="record-dot"></div>
+        </button>
+        <div class="record-title" id="record-title">Ready to record</div>
+        <div class="record-desc">Click the button above to start capturing your browser tab. Every click and navigation will become a step in your tutorial.</div>
+        <div class="record-modes">
+          <div class="record-mode selected" data-mode="tab">
+            <div class="record-mode-icon">🌐</div>
+            <div class="record-mode-title">Browser tab</div>
+            <div class="record-mode-sub">capture a single tab</div>
+          </div>
+          <div class="record-mode" data-mode="desktop">
+            <div class="record-mode-icon">🖥</div>
+            <div class="record-mode-title">Full desktop</div>
+            <div class="record-mode-sub">record entire screen</div>
+          </div>
+          <div class="record-mode" data-mode="window">
+            <div class="record-mode-icon">📱</div>
+            <div class="record-mode-title">Window only</div>
+            <div class="record-mode-sub">select a specific app</div>
+          </div>
+        </div>
+      </div>
+      <div class="form-actions" style="margin-top:20px">
+        <button class="btn-warn" id="record-start-btn" type="button">
+          <span class="record-btn-dot"></span> Start Recording
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent tutorials -->
+{{#if history.length}}
+<div class="recent-section">
+  <div class="section-label">Recent tutorials</div>
+  <div class="recent-list">
+    {{#each history}}
+    <div class="recent-item">
+      <div class="recent-icon">📋</div>
+      <div class="recent-info">
+        <div class="recent-name">{{this.title}}</div>
+        <div class="recent-meta">{{this.outputDir}} · {{this.steps}} steps · {{this.gifs}} GIFs</div>
+      </div>
+      <span class="badge badge-done">complete</span>
+    </div>
+    {{/each}}
+  </div>
+</div>
+{{/if}}
+
+<footer class="site-footer">
+  <span>TutorialCraft v1.0</span>
+  <span>·</span><a href="https://playwright.dev" target="_blank">Playwright</a>
+  <span>·</span><a href="https://anthropic.com" target="_blank">Claude AI</a>
+  <span class="footer-right">Built for developers who hate writing docs</span>
+</footer>
+
+<script>
+(function () {
+  /* ── Char counter ── */
+  const ta = document.getElementById('instructions');
+  const cc = document.getElementById('char-count');
+  ta.addEventListener('input', () => cc.textContent = ta.value.length + ' / 3000');
+
+  /* ── Hint pills ── */
+  document.querySelectorAll('.step-hint').forEach(btn =>
+    btn.addEventListener('click', () => {
+      ta.value += (ta.value ? ' ' : '') + btn.dataset.hint;
+      ta.focus();
+      cc.textContent = ta.value.length + ' / 3000';
+    }));
+
+  /* ── Tab switcher ── */
+  document.querySelectorAll('.tab').forEach(tab =>
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+    }));
+
+  /* ── Record modes ── */
+  document.querySelectorAll('.record-mode').forEach(m =>
+    m.addEventListener('click', () => {
+      document.querySelectorAll('.record-mode').forEach(x => x.classList.remove('selected'));
+      m.classList.add('selected');
+    }));
+
+  let recording = false;
+  document.getElementById('record-orb').addEventListener('click', toggleRecord);
+  document.getElementById('record-start-btn').addEventListener('click', toggleRecord);
+  function toggleRecord() {
+    recording = !recording;
+    document.getElementById('record-orb').classList.toggle('recording', recording);
+    document.getElementById('record-title').textContent = recording ? '● Recording…' : 'Ready to record';
+  }
+
+  /* ── Step editor state ── */
+  let steps = [];
+
+  /* ── Parse with AI ── */
+  document.getElementById('parse-btn').addEventListener('click', () => doParseWithAI());
+  document.getElementById('re-parse-btn').addEventListener('click', () => doParseWithAI());
+
+  async function doParseWithAI() {
+    const instructions = ta.value.trim();
+    if (!instructions) {
+      ta.classList.add('input-error');
+      ta.focus();
+      setTimeout(() => ta.classList.remove('input-error'), 1500);
+      return;
+    }
+
+    showLoading(true);
+
+    try {
+      const res = await fetch('/generate/parse', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ instructions }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Parse failed');
+      steps = data.steps;
+      renderStepEditor();
+      showStepEditor(true);
+    } catch (err) {
+      alert('AI parse failed: ' + err.message);
+    } finally {
+      showLoading(false);
+    }
+  }
+
+  /* ── Render step editor ── */
+  function renderStepEditor() {
+    const list = document.getElementById('steps-list');
+    list.innerHTML = steps.map((s, i) => buildStepCard(s, i)).join('');
+    syncStepsJson();
+    attachStepListeners();
+  }
+
+  const ACTION_COLORS = {
+    navigate: 'badge-navigate', click: 'badge-click',
+    fill: 'badge-fill',         scroll: 'badge-scroll',
+    wait: 'badge-wait',         hover: 'badge-hover',
+    press: 'badge-press',       screenshot: 'badge-screenshot',
+    observe: 'badge-observe',
+  };
+  const ACTION_ICONS = {
+    navigate: '🌐', click: '🖱️', fill: '⌨️', scroll: '↕️',
+    wait: '⏱️',  hover: '👆', press: '⌨️', screenshot: '📷', observe: '👁️',
+  };
+
+  function buildStepCard(step, i) {
+    const extraHtml = buildExtraFields(step, i);
+    return `
+    <div class="step-edit-card" data-index="${i}" draggable="true">
+      <div class="step-edit-num">${i + 1}</div>
+      <div class="step-edit-main">
+        <div class="step-edit-top">
+          <select class="step-action-select ${ACTION_COLORS[step.action] || ''}" data-field="action" data-index="${i}">
+            ${['navigate','click','fill','scroll','wait','hover','press','screenshot','observe']
+              .map(a => `<option value="${a}" ${a === step.action ? 'selected' : ''}>${ACTION_ICONS[a] || ''} ${a}</option>`).join('')}
+          </select>
+          <input class="step-desc-input" type="text" value="${escHtml(step.description || '')}"
+            data-field="description" data-index="${i}" placeholder="Step description" />
+          <button type="button" class="step-delete-btn" data-index="${i}" title="Delete step">✕</button>
+        </div>
+        <div class="step-edit-extra" id="step-extra-${i}">${extraHtml}</div>
+      </div>
+    </div>`;
+  }
+
+  function buildExtraFields(step, i) {
+    const parts = [];
+    if (step.action === 'navigate' || step.url) {
+      parts.push(`<span class="extra-label">URL</span>
+        <input class="extra-input" type="text" data-field="url" data-index="${i}"
+          value="${escHtml(step.url || '')}" placeholder="https://..." />`);
+    }
+    if (step.action === 'click' || step.action === 'hover') {
+      parts.push(`<span class="extra-label">Target</span>
+        <input class="extra-input" type="text" data-field="target" data-index="${i}"
+          value="${escHtml(step.target || '')}" placeholder="Button / link text" />`);
+    }
+    if (step.action === 'fill') {
+      parts.push(`<span class="extra-label">Field</span>
+        <input class="extra-input extra-short" type="text" data-field="selector" data-index="${i}"
+          value="${escHtml(step.selector || '')}" placeholder="email / password / …" />`);
+      parts.push(`<span class="extra-label">Value</span>
+        <input class="extra-input" type="text" data-field="value" data-index="${i}"
+          value="${escHtml(step.value || '')}" placeholder="Text to type" />`);
+    }
+    if (step.action === 'press') {
+      parts.push(`<span class="extra-label">Key</span>
+        <input class="extra-input extra-short" type="text" data-field="key" data-index="${i}"
+          value="${escHtml(step.key || '')}" placeholder="Enter / Tab / …" />`);
+    }
+    if (step.action === 'wait') {
+      parts.push(`<span class="extra-label">ms</span>
+        <input class="extra-input extra-short" type="number" data-field="ms" data-index="${i}"
+          value="${step.ms || 1000}" min="100" max="30000" />`);
+    }
+    return parts.length ? `<div class="extra-fields">${parts.join('')}</div>` : '';
+  }
+
+  function attachStepListeners() {
+    const list = document.getElementById('steps-list');
+
+    // Field changes
+    list.querySelectorAll('[data-field]').forEach(el => {
+      el.addEventListener('input', () => {
+        const idx   = parseInt(el.dataset.index);
+        const field = el.dataset.field;
+        steps[idx][field] = el.type === 'number' ? Number(el.value) : el.value;
+        if (field === 'action') {
+          // Re-render this card's extra fields
+          document.getElementById(`step-extra-${idx}`).innerHTML = buildExtraFields(steps[idx], idx);
+          attachStepListeners(); // re-attach
+          el.className = `step-action-select ${ACTION_COLORS[el.value] || ''}`;
+        }
+        syncStepsJson();
+      });
+    });
+
+    // Delete buttons
+    list.querySelectorAll('.step-delete-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.index);
+        steps.splice(idx, 1);
+        renderStepEditor();
+      });
+    });
+
+    // Drag-to-reorder
+    let dragIdx = null;
+    list.querySelectorAll('.step-edit-card').forEach(card => {
+      card.addEventListener('dragstart', e => {
+        dragIdx = parseInt(card.dataset.index);
+        card.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      card.addEventListener('dragend', () => card.classList.remove('dragging'));
+      card.addEventListener('dragover', e => {
+        e.preventDefault();
+        card.classList.add('drag-over');
+      });
+      card.addEventListener('dragleave', () => card.classList.remove('drag-over'));
+      card.addEventListener('drop', e => {
+        e.preventDefault();
+        card.classList.remove('drag-over');
+        const dropIdx = parseInt(card.dataset.index);
+        if (dragIdx !== null && dragIdx !== dropIdx) {
+          const [moved] = steps.splice(dragIdx, 1);
+          steps.splice(dropIdx, 0, moved);
+          renderStepEditor();
+        }
+      });
+    });
+  }
+
+  /* ── Add blank step ── */
+  document.getElementById('add-step-btn').addEventListener('click', () => {
+    steps.push({ action: 'click', target: '', description: 'New step' });
+    renderStepEditor();
+    // scroll new card into view
+    const cards = document.querySelectorAll('.step-edit-card');
+    if (cards.length) cards[cards.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  function syncStepsJson() {
+    document.getElementById('stepsJson').value = JSON.stringify(steps);
+  }
+
+  /* ── Generate form submit guard ── */
+  document.getElementById('generate-form').addEventListener('submit', e => {
+    if (steps.length === 0) {
+      e.preventDefault();
+      alert('Please parse your instructions with AI first, then click Generate Tutorial.');
+      return;
+    }
+    syncStepsJson();
+  });
+
+  /* ── Keyboard shortcut ⌘+Enter ── */
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      if (steps.length > 0) document.getElementById('generate-form').requestSubmit();
+      else doParseWithAI();
+    }
+  });
+
+  /* ── UI helpers ── */
+  function showLoading(on) {
+    document.getElementById('parse-loading').classList.toggle('hidden', !on);
+    document.getElementById('parse-btn').disabled = on;
+  }
+  function showStepEditor(on) {
+    document.getElementById('steps-editor').classList.toggle('hidden', !on);
+    document.getElementById('parse-actions').style.display = on ? 'none' : 'flex';
+    document.getElementById('instructions-card').style.opacity = on ? '0.65' : '1';
+  }
+  function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  /* ── Electron native integrations ── */
+  if (typeof window.electronAPI !== 'undefined') {
+    // Show the native "Browse…" button for the folder picker
+    const pickBtn = document.getElementById('pick-folder-btn');
+    if (pickBtn) {
+      pickBtn.style.display = '';
+      pickBtn.addEventListener('click', async () => {
+        const folder = await window.electronAPI.selectFolder();
+        if (folder) {
+          document.getElementById('outputPath').value = folder;
+        }
+      });
+    }
+
+    // Show default tutorials dir as placeholder
+    window.electronAPI.getTutorialsDir().then(dir => {
+      const inp = document.getElementById('outputPath');
+      if (inp) inp.placeholder = dir;
+    });
+  }
+})();
+</script>
